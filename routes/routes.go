@@ -3,6 +3,7 @@ package routes
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/thexovc/gojsoncrud/controllers"
+	"github.com/thexovc/gojsoncrud/middlewares"
 )
 
 func SetupRoutes(router *gin.Engine) {
@@ -12,9 +13,10 @@ func SetupRoutes(router *gin.Engine) {
 		auth.POST("/login", controllers.Login)
 	}
 
-	users := router.Group("/users")
+	protected := router.Group("/users")
+	protected.Use(middlewares.AuthMiddleware())
 	{
-		users.GET("/", controllers.GetUsersAll)
-		users.GET("/:id", controllers.GetUserById)
+		protected.GET("/", controllers.GetUsersAll)
+		protected.GET("/:id", controllers.GetUserById)
 	}
 }
